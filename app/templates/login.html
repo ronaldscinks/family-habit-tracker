@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in · Family Habit Tracker{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to view habits and progress.</p>
+    <form method="post" action="/login" class="stack">
+        <label>Username
+            <input name="username" value="{{ values.get('username', '') }}" required autocomplete="username">
+        </label>
+        <label>Password
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button class="button" type="submit">Log in</button>
+    </form>
+    <p class="muted">Setting up the family? <a href="/setup">Create the first parent account</a>.</p>
+</section>
+{% endblock %}

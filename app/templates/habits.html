@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Habits · Family Habit Tracker{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Habits</h1><p class="muted">Choose the routines your child can check off.</p></div></div>
+<section class="card">
+    <h2>Current habits</h2>
+    {% if habits %}
+    <ul class="habit-list">
+        {% for habit in habits %}
+        <li class="habit-item">
+            <div>
+                <strong>{{ habit.name }}</strong>
+                {% if habit.description %}<p class="muted">{{ habit.description }}</p>{% endif %}
+                <span class="badge {{ '' if habit.active else 'badge-muted' }}">{{ 'Active' if habit.active else 'Inactive' }}</span>
+            </div>
+            <form method="post" action="/habits/{{ habit.id }}/toggle">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="button secondary" type="submit">{{ 'Deactivate' if habit.active else 'Activate' }}</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No habits yet. Add the first one below.</p>
+    {% endif %}
+</section>
+<section class="card">
+    <h2>Add a habit</h2>
+    <form method="post" action="/habits" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Habit name
+            <input name="name" value="{{ values.get('name', '') }}" required>
+        </label>
+        <label>Description <span class="muted">(optional)</span>
+            <textarea name="description" rows="3">{{ values.get('description', '') }}</textarea>
+        </label>
+        <button class="button" type="submit">Add habit</button>
+    </form>
+</section>
+{% endblock %}

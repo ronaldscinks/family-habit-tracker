@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Setup · Family Habit Tracker{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <h1>Set up your family tracker</h1>
+    <p class="muted">Create the first parent account. You can add your child and a second parent after logging in.</p>
+    <form method="post" action="/setup" class="stack">
+        <label>Your name
+            <input name="display_name" value="{{ values.get('display_name', '') }}" required autocomplete="name">
+        </label>
+        <label>Username
+            <input name="username" value="{{ values.get('username', '') }}" required autocomplete="username">
+        </label>
+        <label>Password
+            <input type="password" name="password" required minlength="8" autocomplete="new-password">
+        </label>
+        <button class="button" type="submit">Create parent account</button>
+    </form>
+</section>
+{% endblock %}

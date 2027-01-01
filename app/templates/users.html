@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}People · Family Habit Tracker{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>People</h1><p class="muted">Create accounts for your child and the second parent.</p></div></div>
+<section class="card">
+    <h2>Family accounts</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Name</th><th>Username</th><th>Role</th></tr></thead>
+            <tbody>
+            {% for person in users %}
+                <tr><td>{{ person.display_name }}</td><td>{{ person.username }}</td><td>{{ person.role|title }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="card">
+    <h2>Add an account</h2>
+    <form method="post" action="/users" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Name
+            <input name="display_name" value="{{ values.get('display_name', '') }}" required>
+        </label>
+        <label>Username
+            <input name="username" value="{{ values.get('username', '') }}" required autocomplete="off">
+        </label>
+        <label>Temporary password
+            <input type="password" name="password" required minlength="8" autocomplete="new-password">
+        </label>
+        <label>Role
+            <select name="role" required>
+                <option value="child" {% if values.get('role', 'child') == 'child' %}selected{% endif %}>Child</option>
+                <option value="parent" {% if values.get('role') == 'parent' %}selected{% endif %}>Parent</option>
+            </select>
+        </label>
+        <button class="button" type="submit">Create account</button>
+    </form>
+</section>
+{% endblock %}

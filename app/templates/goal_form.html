@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Edit goal · Family Habit Tracker{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Edit goal</h1><p class="muted">{{ goal.title }}</p></div></div>
+<section class="card">
+    <form method="post" action="/goals/{{ goal.id }}/edit" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Goal title
+            <input name="title" value="{{ values.get('title', '') }}" required>
+        </label>
+        <label>Habit
+            <select name="habit_id" required>
+                {% for habit in habits %}
+                <option value="{{ habit.id }}" {% if values.get('habit_id') == habit.id|string %}selected{% endif %}>{{ habit.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="form-row">
+            <label>Target
+                <input type="number" name="target_count" min="1" max="10000" value="{{ values.get('target_count', '1') }}" required>
+            </label>
+            <label>Period
+                <select name="period" required>
+                    <option value="week" {% if values.get('period') == 'week' %}selected{% endif %}>Week</option>
+                    <option value="month" {% if values.get('period') == 'month' %}selected{% endif %}>Month</option>
+                </select>
+            </label>
+        </div>
+        <label>Start date
+            <input type="date" name="start_date" value="{{ values.get('start_date', today) }}" required>
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" name="active" value="1" {% if goal.active %}checked{% endif %}> Active
+        </label>
+        <div class="form-actions">
+            <button class="button" type="submit">Save goal</button>
+            <a class="button secondary" href="/goals">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

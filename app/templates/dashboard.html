@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Family Habit Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ 'Family dashboard' if user.role == 'parent' else 'My habits' }}</h1>
+        <p class="muted">{{ today_label }}</p>
+    </div>
+    {% if user.role == 'child' %}<span class="badge">Hello, {{ user.display_name }}</span>{% endif %}
+</div>
+{% if user.role == 'parent' %}
+    {% if children %}
+    <form method="get" action="/dashboard" class="child-picker">
+        <label for="child">Viewing activity for</label>
+        <select id="child" name="child">
+            {% for option in children %}
+            <option value="{{ option.id }}" {% if child and child.id == option.id %}selected{% endif %}>{{ option.display_name }}</option>
+            {% endfor %}
+        </select>
+        <button class="button secondary" type="submit">View</button>
+    </form>
+    {% else %}
+    <div class="empty-state">
+        <h2>Add family accounts</h2>
+        <p>Create a child account and a second parent account to start tracking.</p>
+        <a class="button" href="/users">Manage people</a>
+    </div>
+    {% endif %}
+{% endif %}
+{% if child %}
+<section class="card">
+    <div class="card-heading">
+        <h2>Habits for today</h2>
+        {% if user.role == 'parent' %}<span class="muted">{{ child.display_name }}</span>{% endif %}
+    </div>
+    {% if habits %}
+    <ul class="habit-list">
+        {% for habit in habits %}
+        {% set completion = completions.get(habit.id) %}
+        <li class="habit-item">
+            <div>
+                <strong>{{ habit.name }}</strong>
+                {% if habit.description %}<p class="muted">{{ habit.description }}</p>{% endif %}
+            </div>
+            {% if user.role == 'child' %}
+                {% if completion %}
+                <form method="post" action="/completions/{{ completion.id }}/delete">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="button secondary" type="submit">Undo</button>
+                </form>
+                {% else %}
+                <form method="post" action="/habits/{{ habit.id }}/complete">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="completion_date" value="{{ today }}">
+                    <button class="button" type="submit">Mark done</button>
+                </form>
+                {% endif %}
+            {% else %}
+            <span class="status {{ 'status-done' if completion else '' }}">{{ 'Done' if completion else 'Not done' }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No active habits yet.{% if user.role == 'child' %} A parent can add them.{% else %} <a href="/habits">Add a habit</a>.{% endif %}</p>
+    {% endif %}
+</section>
+<section class="card">
+    <h2>Goals</h2>
+    {% if goals %}
+    <div class="goal-grid">
+        {% for goal in goals %}
+        <article class="goal">
+            <div class="goal-heading">
+                <strong>{{ goal.title }}</strong>
+                <span>{{ goal.progress }} / {{ goal.target_count }} this {{ goal.period }}</span>
+            </div>
+            <div class="progress" aria-label="{{ goal.percent }} percent complete">
+                <div class="progress-value" style="width: {{ goal.percent }}%"></div>
+            </div>
+            <p class="muted">{{ goal.habit_name }} · {{ goal.percent }}% complete</p>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No active goals yet.</p>
+    {% endif %}
+</section>
+<section class="card">
+    <div class="card-heading">
+        <h2>Activity summary</h2>
+        <a href="{{ '/activity?child=' ~ child.id if user.role == 'parent' else '/activity' }}">Full activity</a>
+    </div>
+    {% include "_activity.html" %}
+</section>
+{% endif %}
+{% endblock %}
