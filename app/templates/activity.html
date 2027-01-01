@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Activity · Family Habit Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Activity</h1>
+        <p class="muted">{{ 'Check-ins for ' ~ child.display_name if child else 'No child account selected' }}</p>
+    </div>
+</div>
+{% if user.role == 'parent' and children %}
+<form method="get" action="/activity" class="child-picker">
+    <label for="child">Viewing activity for</label>
+    <select id="child" name="child">
+        {% for option in children %}
+        <option value="{{ option.id }}" {% if child and child.id == option.id %}selected{% endif %}>{{ option.display_name }}</option>
+        {% endfor %}
+    </select>
+    <button class="button secondary" type="submit">View</button>
+</form>
+{% endif %}
+{% if child %}
+<section class="card">
+    <h2>Day, week, and month</h2>
+    {% include "_activity.html" %}
+</section>
+<section class="card">
+    <h2>Recent check-ins</h2>
+    {% if recent %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Date</th><th>Habit</th></tr></thead>
+            <tbody>
+            {% for item in recent %}
+                <tr><td>{{ item.completion_date }}</td><td>{{ item.habit_name }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty">No check-ins yet.</p>
+    {% endif %}
+</section>
+{% else %}
+<div class="empty-state"><p>Add a child account to see activity.</p><a class="button" href="/users">Manage people</a></div>
+{% endif %}
+{% endblock %}

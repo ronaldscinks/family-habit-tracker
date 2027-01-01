@@ -1,0 +1,35 @@
+<div class="activity-grid">
+    <section>
+        <h3>By day</h3>
+        <table>
+            <thead><tr><th>Day</th><th>Check-ins</th></tr></thead>
+            <tbody>
+            {% for row in activity.daily %}
+                <tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section>
+        <h3>By week</h3>
+        <table>
+            <thead><tr><th>Week</th><th>Check-ins</th></tr></thead>
+            <tbody>
+            {% for row in activity.weekly %}
+                <tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section>
+        <h3>By month</h3>
+        <table>
+            <thead><tr><th>Month</th><th>Check-ins</th></tr></thead>
+            <tbody>
+            {% for row in activity.monthly %}
+                <tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
